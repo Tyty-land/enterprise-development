@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DryCleaning.Infrastructure"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DryCleaning.AppHost", "DryCleaning.AppHost\DryCleaning.AppHost.csproj", "{D92BD1E2-41A3-43C9-8C2A-0DF11BA3E377}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DryCleaning.Contracts", "DryCleaning.Contracts\DryCleaning.Contracts.csproj", "{505D7DA6-4F9B-44C3-A43B-E6F70D4CB774}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{D92BD1E2-41A3-43C9-8C2A-0DF11BA3E377}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D92BD1E2-41A3-43C9-8C2A-0DF11BA3E377}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D92BD1E2-41A3-43C9-8C2A-0DF11BA3E377}.Release|Any CPU.Build.0 = Release|Any CPU
+		{505D7DA6-4F9B-44C3-A43B-E6F70D4CB774}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{505D7DA6-4F9B-44C3-A43B-E6F70D4CB774}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{505D7DA6-4F9B-44C3-A43B-E6F70D4CB774}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{505D7DA6-4F9B-44C3-A43B-E6F70D4CB774}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

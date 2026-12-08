@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using DryCleaning.Infrastructure.Repositories;
 using DryCleaning.Domain.Models;
-using DryCleaning.Api.Dtos;
+using DryCleaning.Contracts.Dtos;
 using DryCleaning.Domain.Data;
 
 namespace DryCleaning.Api.Controllers;
@@ -9,6 +9,8 @@ namespace DryCleaning.Api.Controllers;
 /// <summary>
 /// Контроллер аналитических выборок
 /// </summary>
+/// <param name="orderRepository">Репозиторий заказов</param>
+/// <param name="logger">Логгер контроллера аналитики</param>
 [ApiController]
 [Route("api/[controller]")]
 public class AnalyticsController(IOrderRepository orderRepository, ILogger<AnalyticsController> logger) : ControllerBase
@@ -17,6 +19,7 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
     /// Запрос 1: Заказы в обработке, упорядоченные по дате приема
     /// </summary>
     [HttpGet("orders-in-progress")]
+    [ProducesResponseType(typeof(IEnumerable<OrderDto>), StatusCodes.Status200OK)]
     public ActionResult<IEnumerable<OrderDto>> GetOrdersInProgress()
     {
         logger.LogInformation("Запрос аналитики: заказы в обработке");
@@ -33,7 +36,10 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
     /// <summary>
     /// Запрос 2: Топ-5 клиентов, сдавших больше всего изделий за заданный период
     /// </summary>
+    /// <param name="startDate">Начальная дата периода выборки</param>
+    /// <param name="endDate">Конечная дата периода выборки</param>
     [HttpGet("top-clients")]
+    [ProducesResponseType(typeof(IEnumerable<TopClientDto>), StatusCodes.Status200OK)]
     public ActionResult<IEnumerable<TopClientDto>> GetTopClients([FromQuery] DateTime? startDate, [FromQuery] DateTime? endDate)
     {
         var from = startDate ?? DataSeed.BaseDate.AddDays(-30);
@@ -60,6 +66,7 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
     /// Запрос 3: Клиенты с наиболее долгими заказами, упорядоченные по ФИО
     /// </summary>
     [HttpGet("clients-with-longest-orders")]
+    [ProducesResponseType(typeof(IEnumerable<ClientDto>), StatusCodes.Status200OK)]
     public ActionResult<IEnumerable<ClientDto>> GetClientsWithLongestOrders()
     {
         logger.LogInformation("Запрос аналитики: клиенты с самыми долгими заказами");
@@ -88,6 +95,7 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
     /// Запрос 4.1: Топ-5 наиболее популярных категорий изделий за последний год
     /// </summary>
     [HttpGet("categories-most-popular")]
+    [ProducesResponseType(typeof(IEnumerable<CategoryPopularityDto>), StatusCodes.Status200OK)]
     public ActionResult<IEnumerable<CategoryPopularityDto>> GetMostPopularCategories()
     {
         logger.LogInformation("Запрос аналитики: самые популярные категории за год");
@@ -108,6 +116,7 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
     /// Запрос 4.2: Топ-5 наименее популярных категорий изделий за последний год
     /// </summary>
     [HttpGet("categories-least-popular")]
+    [ProducesResponseType(typeof(IEnumerable<CategoryPopularityDto>), StatusCodes.Status200OK)]
     public ActionResult<IEnumerable<CategoryPopularityDto>> GetLeastPopularCategories()
     {
         logger.LogInformation("Запрос аналитики: наименее популярные категории за год");
@@ -128,6 +137,8 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
     /// Запрос 5: Клиенты, потратившие наибольшую сумму за весь период (с поддержкой нескольких лидеров)
     /// </summary>
     [HttpGet("top-spending-client")]
+    [ProducesResponseType(typeof(IEnumerable<TopSpendingClientDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public ActionResult<IEnumerable<TopSpendingClientDto>> GetTopSpendingClient()
     {
         logger.LogInformation("Запрос аналитики: клиент с наибольшими тратами");
