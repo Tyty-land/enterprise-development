@@ -1,4 +1,5 @@
-﻿using DryCleaning.Domain.Models;
+﻿using DryCleaning.Domain.Data;
+using DryCleaning.Domain.Models;
 
 namespace DryCleaning.Tests;
 
@@ -12,13 +13,11 @@ public class Tests
     {
         List<int> expectedOrderIds = [4, 11, 3, 5];
 
-
-        var result = DataTest.Orders
+        var result = DataSeed.GetOrders()
             .Where(o => o.Status == Status.InProgress)
             .OrderBy(o => o.AcceptDate)
             .Select(o => o.Id)
             .ToList();
-
 
         Assert.Equal(expectedOrderIds, result);
     }
@@ -29,11 +28,10 @@ public class Tests
     [Fact]
     public void Orders_WhenGroupedByClientForPeriod_ReturnsTop5ClientsByItemsCount()
     {
-        var startDate = DataTest.BaseDate.AddDays(-30);
-        var endDate = DataTest.BaseDate;
+        var startDate = DataSeed.BaseDate.AddDays(-30);
+        var endDate = DataSeed.BaseDate;
 
-
-        var result = DataTest.Orders
+        var result = DataSeed.GetOrders()
             .Where(o => o.AcceptDate >= startDate && o.AcceptDate <= endDate)
             .GroupBy(o => o.Client)
             .Select(group => new
@@ -44,7 +42,6 @@ public class Tests
             .OrderByDescending(x => x.ItemsCount)
             .Take(5)
             .ToList();
-
 
         Assert.Equal(5, result.Count);
         Assert.Equal(1, result[0].Client.Id);
@@ -61,16 +58,15 @@ public class Tests
     public void Orders_WhenFilteredByMaxExecutionDays_ReturnsClientsOrderedByFullName()
     {
         List<string> expectedNames = ["Иванов Иван Иванович"];
-        var maxDays = DataTest.Orders.Max(o => o.ExeDays);
+        var orders = DataSeed.GetOrders();
+        var maxDays = orders.Max(o => o.ExeDays);
 
-
-        var result = DataTest.Orders
+        var result = orders
             .Where(o => o.ExeDays == maxDays)
             .Select(o => o.Client.FullName)
             .Distinct()
             .OrderBy(name => name)
             .ToList();
-
 
         Assert.Equal(expectedNames, result);
     }
@@ -81,10 +77,9 @@ public class Tests
     [Fact]
     public void Orders_WhenGroupedByCategoryForLastYear_ReturnsTopAndLeastPopularCategories()
     {
-        var oneYearAgo = DataTest.BaseDate.AddDays(-365);
+        var oneYearAgo = DataSeed.BaseDate.AddDays(-365);
 
-
-        var categoryPopularity = DataTest.Orders
+        var categoryPopularity = DataSeed.GetOrders()
             .Where(o => o.AcceptDate >= oneYearAgo)
             .GroupBy(o => o.Item.Category)
             .Select(group => new
@@ -104,7 +99,6 @@ public class Tests
             .Take(5)
             .ToList();
 
-
         Assert.Equal(5, mostPopular.Count);
         Assert.Equal(5, leastPopular.Count);
         Assert.Equal(2, mostPopular[0].OrdersCount);
@@ -118,7 +112,7 @@ public class Tests
     [Fact]
     public void Orders_WhenGroupedByClientForTotalSpent_ReturnsClientsWithMaxTotalSpent()
     {
-        var clientSpending = DataTest.Orders
+        var clientSpending = DataSeed.GetOrders()
             .GroupBy(o => o.Client)
             .Select(group => new
             {
@@ -127,13 +121,11 @@ public class Tests
             })
             .ToList();
 
-
         var maxSpent = clientSpending.Max(x => x.TotalSpent);
         var result = clientSpending
             .Where(x => x.TotalSpent == maxSpent)
             .OrderBy(x => x.Client.FullName)
             .ToList();
-
 
         Assert.Equal(2, result.Count);
         Assert.Equal("Иванов Иван Иванович", result[0].Client.FullName);
