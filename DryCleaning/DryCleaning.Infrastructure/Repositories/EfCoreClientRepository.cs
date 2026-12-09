@@ -3,9 +3,14 @@ using DryCleaning.Infrastructure.Data;
 
 namespace DryCleaning.Infrastructure.Repositories;
 
+/// <summary>
+/// Реализация репозитория клиентов (EFCore)
+/// </summary>
+/// <param name="context">Контекст базы данных химчистки</param>
 public class EfCoreClientRepository(DryCleaningDbContext context) : IClientRepository
 {
     public IEnumerable<Client> GetAll() => context.Clients.ToList();
+
     public Client? GetById(int id) => context.Clients.Find(id);
 
     public void Add(Client entity)

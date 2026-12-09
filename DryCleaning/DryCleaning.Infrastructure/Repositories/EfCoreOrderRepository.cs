@@ -4,6 +4,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DryCleaning.Infrastructure.Repositories;
 
+/// <summary>
+/// Реализация репозитория заказов (EFCore)
+/// </summary>
+/// <param name="context">Контекст базы данных химчистки</param>
 public class EfCoreOrderRepository(DryCleaningDbContext context) : IOrderRepository
 {
     public IEnumerable<Order> GetAll() => context.Orders
@@ -18,23 +22,25 @@ public class EfCoreOrderRepository(DryCleaningDbContext context) : IOrderReposit
         .ThenInclude(i => i.Category)
         .FirstOrDefault(o => o.Id == id);
 
-    public void Add(Order entity) 
-    { 
-        context.Orders.Add(entity); 
-        context.SaveChanges(); 
+    public void Add(Order entity)
+    {
+        context.Orders.Add(entity);
+        context.SaveChanges();
     }
-    public void Update(Order entity) 
-    { 
-        context.Orders.Update(entity); 
-        context.SaveChanges(); 
+
+    public void Update(Order entity)
+    {
+        context.Orders.Update(entity);
+        context.SaveChanges();
     }
-    public void Delete(int id) 
-    { 
-        var e = GetById(id); 
-        if (e != null) 
-        { 
-            context.Orders.Remove(e); 
-            context.SaveChanges(); 
-        } 
+
+    public void Delete(int id)
+    {
+        var entity = GetById(id);
+        if (entity != null)
+        {
+            context.Orders.Remove(entity);
+            context.SaveChanges();
+        }
     }
 }

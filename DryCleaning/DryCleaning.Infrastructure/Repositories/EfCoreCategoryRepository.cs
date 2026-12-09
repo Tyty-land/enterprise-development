@@ -3,9 +3,14 @@ using DryCleaning.Infrastructure.Data;
 
 namespace DryCleaning.Infrastructure.Repositories;
 
+/// <summary>
+/// Реализация репозитория категорий изделий (EFCore)
+/// </summary>
+/// <param name="context">Контекст базы данных химчистки</param>
 public class EfCoreCategoryRepository(DryCleaningDbContext context) : ICategoryRepository
 {
     public IEnumerable<Category> GetAll() => context.Categories.ToList();
+
     public Category? GetById(int id) => context.Categories.Find(id);
 
     public void Add(Category entity)
