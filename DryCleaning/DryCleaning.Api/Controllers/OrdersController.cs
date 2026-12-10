@@ -37,7 +37,7 @@ public class OrdersController(
             o.Item.Name,
             o.AcceptDate,
             o.ExeDays,
-            o.Status
+            (OrderStatusDto)o.Status
         ));
         return Ok(result);
     }
@@ -63,7 +63,7 @@ public class OrdersController(
         var result = new OrderDto(
             order.Id, order.ClientId, order.Client.FullName,
             order.ItemId, order.Item.Name,
-            order.AcceptDate, order.ExeDays, order.Status
+            order.AcceptDate, order.ExeDays, (OrderStatusDto)order.Status
         );
         return Ok(result);
     }
@@ -101,7 +101,7 @@ public class OrdersController(
             Item = item,
             AcceptDate = dto.AcceptDate == default ? DateTime.Today : dto.AcceptDate,
             ExeDays = dto.ExeDays,
-            Status = dto.Status
+            Status = (Status)dto.Status
         };
 
         await repository.AddAsync(order, ct);
@@ -109,7 +109,7 @@ public class OrdersController(
         var result = new OrderDto(
             order.Id, order.ClientId, order.Client.FullName,
             order.ItemId, order.Item.Name,
-            order.AcceptDate, order.ExeDays, order.Status
+            order.AcceptDate, order.ExeDays, (OrderStatusDto)order.Status
         );
         return CreatedAtAction(nameof(GetById), new { id = order.Id }, result);
     }
@@ -154,7 +154,7 @@ public class OrdersController(
         order.Item = item;
         order.AcceptDate = dto.AcceptDate;
         order.ExeDays = dto.ExeDays;
-        order.Status = dto.Status;
+        order.Status = (Status)dto.Status;
 
         await repository.UpdateAsync(order, ct);
         return NoContent();

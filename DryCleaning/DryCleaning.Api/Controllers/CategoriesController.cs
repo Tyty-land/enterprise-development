@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using DryCleaning.Infrastructure.Repositories;
+﻿using DryCleaning.Contracts.Dtos;
 using DryCleaning.Domain.Models;
-using DryCleaning.Contracts.Dtos;
+using DryCleaning.Infrastructure.Repositories;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DryCleaning.Api.Controllers;
 
@@ -111,6 +112,7 @@ public class CategoriesController(ICategoryRepository repository, ILogger<Catego
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         logger.LogInformation("Удаление объекта(категории)");
@@ -121,7 +123,15 @@ public class CategoriesController(ICategoryRepository repository, ILogger<Catego
             return NotFound(new { message = $"Категория с Id = {id} не найдена" });
         }
 
-        await repository.DeleteAsync(id, ct);
-        return NoContent();
+        try
+        {
+            await repository.DeleteAsync(id, ct);
+            return NoContent();
+        }
+        catch (DbUpdateException)
+        {
+            logger.LogWarning("Невозможно удалить категорию с Id = {id}, так как к ней привязаны изделия", id);
+            return Conflict(new { message = $"Невозможно удалить категорию с Id = {id}, так как к ней привязаны изделия" });
+        }
     }
 }

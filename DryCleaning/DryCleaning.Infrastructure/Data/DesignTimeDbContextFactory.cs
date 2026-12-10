@@ -19,7 +19,9 @@ public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<DryCleanin
 
         var connectionString = "Server=localhost;Database=cleaningdb;User=root;Password=admin;";
 
-        optionsBuilder.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 36)));
+        optionsBuilder
+            .UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 36)))
+            .UseSnakeCaseNamingConvention(); ;
 
         return new DryCleaningDbContext(optionsBuilder.Options);
     }

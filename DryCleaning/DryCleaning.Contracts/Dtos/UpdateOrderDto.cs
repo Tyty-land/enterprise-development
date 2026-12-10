@@ -1,6 +1,4 @@
-﻿using DryCleaning.Domain.Models;
-
-namespace DryCleaning.Contracts.Dtos;
+﻿namespace DryCleaning.Contracts.Dtos;
 
 /// <summary>
 /// DTO для обновления данных заказа
@@ -15,4 +13,4 @@ public record UpdateOrderDto(
     int ItemId,
     DateTime AcceptDate,
     int ExeDays,
-    Status Status);
+    OrderStatusDto Status);

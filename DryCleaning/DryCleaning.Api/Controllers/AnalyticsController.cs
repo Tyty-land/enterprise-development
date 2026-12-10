@@ -29,7 +29,7 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
         var result = orders
             .Where(o => o.Status == Status.InProgress)
             .OrderBy(o => o.AcceptDate)
-            .Select(o => new OrderDto(o.Id, o.ClientId, o.Client.FullName, o.ItemId, o.Item.Name, o.AcceptDate, o.ExeDays, o.Status))
+            .Select(o => new OrderDto(o.Id, o.ClientId, o.Client.FullName, o.ItemId, o.Item.Name, o.AcceptDate, o.ExeDays, (OrderStatusDto)o.Status))
             .ToList();
 
         return Ok(result);

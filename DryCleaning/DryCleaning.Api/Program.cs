@@ -18,8 +18,10 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<DryCleaningDbContext>(options =>
     options.UseMySql(
         builder.Configuration.GetConnectionString("cleaningdb"),
-        ServerVersion.AutoDetect(builder.Configuration.GetConnectionString("cleaningdb"))
-    ));
+        ServerVersion.AutoDetect(builder.Configuration.GetConnectionString("cleaningdb")),
+        mysqlOptions => mysqlOptions.MigrationsAssembly("DryCleaning.Infrastructure")
+    ).UseSnakeCaseNamingConvention());
+
 
 var app = builder.Build();
 

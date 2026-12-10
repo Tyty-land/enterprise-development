@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using DryCleaning.Infrastructure.Repositories;
+﻿using DryCleaning.Contracts.Dtos;
 using DryCleaning.Domain.Models;
-using DryCleaning.Contracts.Dtos;
+using DryCleaning.Infrastructure.Repositories;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DryCleaning.Api.Controllers;
 
@@ -107,6 +108,7 @@ public class ClientsController(IClientRepository repository, ILogger<ClientsCont
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         logger.LogInformation("Удаление объекта(клиента)");
@@ -117,7 +119,15 @@ public class ClientsController(IClientRepository repository, ILogger<ClientsCont
             return NotFound(new { message = $"Клиент с Id = {id} не найден" });
         }
 
-        await repository.DeleteAsync(id, ct);
-        return NoContent();
+        try
+        {
+            await repository.DeleteAsync(id, ct);
+            return NoContent();
+        }
+        catch (DbUpdateException)
+        {
+            logger.LogWarning("Невозможно удалить клиента с Id = {id}, так как у него есть заказы", id);
+            return Conflict(new { message = $"Невозможно удалить клиента с Id = {id}, так как у него есть заказы" });
+        }
     }
 }
