@@ -1,7 +1,11 @@
-using DryCleaning.Infrastructure.Repositories;
+using DryCleaning.Api.Services;
 using DryCleaning.Infrastructure.Data;
+using DryCleaning.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using System.Text;
+
+Console.OutputEncoding = Encoding.UTF8;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +22,10 @@ builder.Services.AddDbContext<DryCleaningDbContext>(options =>
         builder.Configuration.GetConnectionString("cleaningdb"),
         ServerVersion.AutoDetect(builder.Configuration.GetConnectionString("cleaningdb"))
     ));
+
+builder.AddRabbitMQClient("messaging");
+builder.Services.AddScoped<IOrderMessageHandler, OrderMessageHandler>();
+builder.Services.AddHostedService<OrderConsumerService>();
 
 var app = builder.Build();
 

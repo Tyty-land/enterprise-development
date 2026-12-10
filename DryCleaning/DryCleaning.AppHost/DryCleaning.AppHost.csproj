@@ -11,11 +11,13 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.MySql" Version="13.6.5" />
+    <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="13.6.5" />
     <PackageReference Include="MySqlConnector" Version="3.0.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\DryCleaning.Api\DryCleaning.Api.csproj" />
+    <ProjectReference Include="..\DryCleaning.Generator\DryCleaning.Generator.csproj" />
   </ItemGroup>
 
 </Project>
