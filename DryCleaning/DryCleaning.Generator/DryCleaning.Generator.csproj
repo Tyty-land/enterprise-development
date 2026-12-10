@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DryCleaning.Contracts\DryCleaning.Contracts.csproj" />
+    <ProjectReference Include="..\DryCleaning.ServiceDefaults\DryCleaning.ServiceDefaults.csproj" />
 	<FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 

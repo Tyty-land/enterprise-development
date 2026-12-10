@@ -7,6 +7,7 @@ Console.OutputEncoding = Encoding.UTF8;
 
 var builder = Host.CreateApplicationBuilder(args);
 
+builder.AddServiceDefaults();
 builder.AddRabbitMQClient("messaging");
 builder.Services.AddHostedService<OrderGeneratorWorker>();
 
