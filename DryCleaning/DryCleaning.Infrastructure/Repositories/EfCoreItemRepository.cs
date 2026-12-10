@@ -10,29 +10,36 @@ namespace DryCleaning.Infrastructure.Repositories;
 /// <param name="context">Контекст базы данных химчистки</param>
 public class EfCoreItemRepository(DryCleaningDbContext context) : IItemRepository
 {
-    public IEnumerable<Item> GetAll() => context.Items.Include(i => i.Category).ToList();
+    /// <inheritdoc />
+    public async Task<IEnumerable<Item>> GetAllAsync(CancellationToken ct = default)
+        => await context.Items.Include(i => i.Category).ToListAsync(ct);
 
-    public Item? GetById(int id) => context.Items.Include(i => i.Category).FirstOrDefault(i => i.Id == id);
+    /// <inheritdoc />
+    public async Task<Item?> GetByIdAsync(int id, CancellationToken ct = default)
+        => await context.Items.Include(i => i.Category).FirstOrDefaultAsync(i => i.Id == id, ct);
 
-    public void Add(Item entity)
+    /// <inheritdoc />
+    public async Task AddAsync(Item entity, CancellationToken ct = default)
     {
-        context.Items.Add(entity);
-        context.SaveChanges();
+        await context.Items.AddAsync(entity, ct);
+        await context.SaveChangesAsync(ct);
     }
 
-    public void Update(Item entity)
+    /// <inheritdoc />
+    public async Task UpdateAsync(Item entity, CancellationToken ct = default)
     {
         context.Items.Update(entity);
-        context.SaveChanges();
+        await context.SaveChangesAsync(ct);
     }
 
-    public void Delete(int id)
+    /// <inheritdoc />
+    public async Task DeleteAsync(int id, CancellationToken ct = default)
     {
-        var entity = GetById(id);
+        var entity = await GetByIdAsync(id, ct);
         if (entity != null)
         {
             context.Items.Remove(entity);
-            context.SaveChanges();
+            await context.SaveChangesAsync(ct);
         }
     }
 }

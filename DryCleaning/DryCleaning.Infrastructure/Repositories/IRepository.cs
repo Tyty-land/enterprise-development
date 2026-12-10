@@ -1,34 +1,33 @@
 ﻿namespace DryCleaning.Infrastructure.Repositories;
 
 /// <summary>
-/// Базовый интерфейс репозитория для CRUD-операций над сущностями
+/// Базовый интерфейс репозитория для асинхронных CRUD-операций над сущностями
 /// </summary>
 /// <typeparam name="T">Тип доменной сущности</typeparam>
 public interface IRepository<T> where T : class
 {
     /// <summary>
-    /// Получить все сущности
+    /// Асинхронно получить все сущности
     /// </summary>
-    public IEnumerable<T> GetAll();
+    public Task<IEnumerable<T>> GetAllAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// Получить сущность по идентификатору
+    /// Асинхронно получить сущность по идентификатору
     /// </summary>
-    public T? GetById(int id);
+    public Task<T?> GetByIdAsync(int id, CancellationToken ct = default);
 
     /// <summary>
-    /// Добавить новую сущность
+    /// Асинхронно добавить новую сущность
     /// </summary>
-    public void Add(T entity);
+    public Task AddAsync(T entity, CancellationToken ct = default);
 
     /// <summary>
-    /// Обновить существующую сущность
+    /// Асинхронно обновить существующую сущность
     /// </summary>
-    public void Update(T entity);
+    public Task UpdateAsync(T entity, CancellationToken ct = default);
 
     /// <summary>
-    /// Удалить сущность по идентификатору
+    /// Асинхронно удалить сущность по идентификатору
     /// </summary>
-    public void Delete(int id);
+    public Task DeleteAsync(int id, CancellationToken ct = default);
 }
-

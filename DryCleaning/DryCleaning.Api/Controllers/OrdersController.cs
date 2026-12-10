@@ -25,10 +25,10 @@ public class OrdersController(
     /// </summary>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<OrderDto>), StatusCodes.Status200OK)]
-    public ActionResult<IEnumerable<OrderDto>> GetAll()
+    public async Task<ActionResult<IEnumerable<OrderDto>>> GetAll(CancellationToken ct)
     {
         logger.LogInformation("Запрос всего списка объектов(заказов)");
-        var orders = repository.GetAll();
+        var orders = await repository.GetAllAsync(ct);
         var result = orders.Select(o => new OrderDto(
             o.Id,
             o.ClientId,
@@ -46,13 +46,14 @@ public class OrdersController(
     /// Получить заказ по Id
     /// </summary>
     /// <param name="id">Уникальный идентификатор заказа</param>
+    /// <param name="ct">Токен отмены</param>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(OrderDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<OrderDto> GetById(int id)
+    public async Task<ActionResult<OrderDto>> GetById(int id, CancellationToken ct)
     {
         logger.LogInformation("Запрос конкретного объекта(заказа) из доступных");
-        var order = repository.GetById(id);
+        var order = await repository.GetByIdAsync(id, ct);
         if (order == null)
         {
             logger.LogWarning("Заказ с Id = {id} отсутствует", id);
@@ -71,20 +72,21 @@ public class OrdersController(
     /// Создать новый заказ
     /// </summary>
     /// <param name="dto">Данные для создания заказа</param>
+    /// <param name="ct">Токен отмены</param>
     [HttpPost]
     [ProducesResponseType(typeof(OrderDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public ActionResult<OrderDto> Create([FromBody] CreateOrderDto dto)
+    public async Task<ActionResult<OrderDto>> Create([FromBody] CreateOrderDto dto, CancellationToken ct)
     {
         logger.LogInformation("Создание нового объекта(заказа)");
-        var client = clientRepository.GetById(dto.ClientId);
+        var client = await clientRepository.GetByIdAsync(dto.ClientId, ct);
         if (client == null)
         {
             logger.LogWarning("Клиент с Id = {id} не найден", dto.ClientId);
             return BadRequest(new { message = $"Клиент с Id = {dto.ClientId} не найден" });
         }
 
-        var item = itemRepository.GetById(dto.ItemId);
+        var item = await itemRepository.GetByIdAsync(dto.ItemId, ct);
         if (item == null)
         {
             logger.LogWarning("Изделие с Id = {id} не найдено", dto.ItemId);
@@ -102,7 +104,7 @@ public class OrdersController(
             Status = dto.Status
         };
 
-        repository.Add(order);
+        await repository.AddAsync(order, ct);
 
         var result = new OrderDto(
             order.Id, order.ClientId, order.Client.FullName,
@@ -117,28 +119,29 @@ public class OrdersController(
     /// </summary>
     /// <param name="id">Уникальный идентификатор заказа</param>
     /// <param name="dto">Обновленные данные заказа</param>
+    /// <param name="ct">Токен отмены</param>
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public IActionResult Update(int id, [FromBody] UpdateOrderDto dto)
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateOrderDto dto, CancellationToken ct)
     {
         logger.LogInformation("Обновление объекта(заказа)");
-        var order = repository.GetById(id);
+        var order = await repository.GetByIdAsync(id, ct);
         if (order == null)
         {
             logger.LogWarning("Заказ с Id = {id} не найден", id);
             return NotFound(new { message = $"Заказ с Id = {id} не найден" });
         }
 
-        var client = clientRepository.GetById(dto.ClientId);
+        var client = await clientRepository.GetByIdAsync(dto.ClientId, ct);
         if (client == null)
         {
             logger.LogWarning("Клиент с Id = {id} не найден", dto.ClientId);
             return BadRequest(new { message = $"Клиент с Id = {dto.ClientId} не найден" });
         }
 
-        var item = itemRepository.GetById(dto.ItemId);
+        var item = await itemRepository.GetByIdAsync(dto.ItemId, ct);
         if (item == null)
         {
             logger.LogWarning("Изделие с Id = {id} не найдено", dto.ItemId);
@@ -153,7 +156,7 @@ public class OrdersController(
         order.ExeDays = dto.ExeDays;
         order.Status = dto.Status;
 
-        repository.Update(order);
+        await repository.UpdateAsync(order, ct);
         return NoContent();
     }
 
@@ -161,20 +164,21 @@ public class OrdersController(
     /// Удалить заказ
     /// </summary>
     /// <param name="id">Уникальный идентификатор заказа</param>
+    /// <param name="ct">Токен отмены</param>
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         logger.LogInformation("Удаление объекта(заказа)");
-        var order = repository.GetById(id);
+        var order = await repository.GetByIdAsync(id, ct);
         if (order == null)
         {
             logger.LogWarning("Заказ с Id = {id} не найден", id);
             return NotFound(new { message = $"Заказ с Id = {id} не найден" });
         }
 
-        repository.Delete(id);
+        await repository.DeleteAsync(id, ct);
         return NoContent();
     }
 }

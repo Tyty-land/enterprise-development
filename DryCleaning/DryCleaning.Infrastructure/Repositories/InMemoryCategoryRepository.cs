@@ -10,26 +10,35 @@ public class InMemoryCategoryRepository : ICategoryRepository
 {
     private readonly List<Category> _categories = DataSeed.GetCategories();
 
-    public IEnumerable<Category> GetAll() => _categories;
+    /// <inheritdoc />
+    public Task<IEnumerable<Category>> GetAllAsync(CancellationToken ct = default)
+        => Task.FromResult<IEnumerable<Category>>(_categories);
 
-    public Category? GetById(int id) => _categories.FirstOrDefault(c => c.Id == id);
+    /// <inheritdoc />
+    public Task<Category?> GetByIdAsync(int id, CancellationToken ct = default)
+        => Task.FromResult(_categories.FirstOrDefault(c => c.Id == id));
 
-    public void Add(Category entity)
+    /// <inheritdoc />
+    public Task AddAsync(Category entity, CancellationToken ct = default)
     {
-        entity.Id = _categories.Any() ? _categories.Max(c => c.Id) + 1 : 1;
+        entity.Id = _categories.Count > 0 ? _categories.Max(c => c.Id) + 1 : 1;
         _categories.Add(entity);
+        return Task.CompletedTask;
     }
 
-    public void Update(Category entity)
+    /// <inheritdoc />
+    public Task UpdateAsync(Category entity, CancellationToken ct = default)
     {
         var index = _categories.FindIndex(c => c.Id == entity.Id);
         if (index != -1) _categories[index] = entity;
+        return Task.CompletedTask;
     }
 
-    public void Delete(int id)
+    /// <inheritdoc />
+    public Task DeleteAsync(int id, CancellationToken ct = default)
     {
-        var entity = GetById(id);
+        var entity = _categories.FirstOrDefault(c => c.Id == id);
         if (entity != null) _categories.Remove(entity);
+        return Task.CompletedTask;
     }
 }
-

@@ -20,11 +20,13 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
     /// </summary>
     [HttpGet("orders-in-progress")]
     [ProducesResponseType(typeof(IEnumerable<OrderDto>), StatusCodes.Status200OK)]
-    public ActionResult<IEnumerable<OrderDto>> GetOrdersInProgress()
+    public async Task<ActionResult<IEnumerable<OrderDto>>> GetOrdersInProgress(CancellationToken ct)
     {
         logger.LogInformation("Запрос аналитики: заказы в обработке");
 
-        var result = orderRepository.GetAll()
+        var orders = await orderRepository.GetAllAsync(ct);
+
+        var result = orders
             .Where(o => o.Status == Status.InProgress)
             .OrderBy(o => o.AcceptDate)
             .Select(o => new OrderDto(o.Id, o.ClientId, o.Client.FullName, o.ItemId, o.Item.Name, o.AcceptDate, o.ExeDays, o.Status))
@@ -38,16 +40,19 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
     /// </summary>
     /// <param name="startDate">Начальная дата периода выборки</param>
     /// <param name="endDate">Конечная дата периода выборки</param>
+    /// <param name="ct">Токен отмены</param>
     [HttpGet("top-clients")]
     [ProducesResponseType(typeof(IEnumerable<TopClientDto>), StatusCodes.Status200OK)]
-    public ActionResult<IEnumerable<TopClientDto>> GetTopClients([FromQuery] DateTime? startDate, [FromQuery] DateTime? endDate)
+    public async Task<ActionResult<IEnumerable<TopClientDto>>> GetTopClients([FromQuery] DateTime? startDate, [FromQuery] DateTime? endDate, CancellationToken ct)
     {
         var from = startDate ?? DataSeed.BaseDate.AddDays(-30);
         var to = endDate ?? DataSeed.BaseDate;
 
         logger.LogInformation("Запрос аналитики: топ-5 клиентов за период с {From} по {To}", from, to);
 
-        var result = orderRepository.GetAll()
+        var orders = await orderRepository.GetAllAsync(ct);
+
+        var result = orders
             .Where(o => o.AcceptDate >= from && o.AcceptDate <= to)
             .GroupBy(o => o.Client)
             .Select(group => new TopClientDto(
@@ -67,11 +72,11 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
     /// </summary>
     [HttpGet("clients-with-longest-orders")]
     [ProducesResponseType(typeof(IEnumerable<ClientDto>), StatusCodes.Status200OK)]
-    public ActionResult<IEnumerable<ClientDto>> GetClientsWithLongestOrders()
+    public async Task<ActionResult<IEnumerable<ClientDto>>> GetClientsWithLongestOrders(CancellationToken ct)
     {
         logger.LogInformation("Запрос аналитики: клиенты с самыми долгими заказами");
 
-        var orders = orderRepository.GetAll().ToList();
+        var orders = (await orderRepository.GetAllAsync(ct)).ToList();
         if (orders.Count == 0)
         {
             logger.LogWarning("Заказы отсутствуют, возвращен пустой список");
@@ -96,12 +101,14 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
     /// </summary>
     [HttpGet("categories-most-popular")]
     [ProducesResponseType(typeof(IEnumerable<CategoryPopularityDto>), StatusCodes.Status200OK)]
-    public ActionResult<IEnumerable<CategoryPopularityDto>> GetMostPopularCategories()
+    public async Task<ActionResult<IEnumerable<CategoryPopularityDto>>> GetMostPopularCategories(CancellationToken ct)
     {
         logger.LogInformation("Запрос аналитики: самые популярные категории за год");
         var oneYearAgo = DataSeed.BaseDate.AddDays(-365);
 
-        var result = orderRepository.GetAll()
+        var orders = await orderRepository.GetAllAsync(ct);
+
+        var result = orders
             .Where(o => o.AcceptDate >= oneYearAgo)
             .GroupBy(o => o.Item.Category)
             .Select(group => new CategoryPopularityDto(group.Key.Name, group.Count()))
@@ -117,12 +124,14 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
     /// </summary>
     [HttpGet("categories-least-popular")]
     [ProducesResponseType(typeof(IEnumerable<CategoryPopularityDto>), StatusCodes.Status200OK)]
-    public ActionResult<IEnumerable<CategoryPopularityDto>> GetLeastPopularCategories()
+    public async Task<ActionResult<IEnumerable<CategoryPopularityDto>>> GetLeastPopularCategories(CancellationToken ct)
     {
         logger.LogInformation("Запрос аналитики: наименее популярные категории за год");
         var oneYearAgo = DataSeed.BaseDate.AddDays(-365);
 
-        var result = orderRepository.GetAll()
+        var orders = await orderRepository.GetAllAsync(ct);
+
+        var result = orders
             .Where(o => o.AcceptDate >= oneYearAgo)
             .GroupBy(o => o.Item.Category)
             .Select(group => new CategoryPopularityDto(group.Key.Name, group.Count()))
@@ -139,10 +148,12 @@ public class AnalyticsController(IOrderRepository orderRepository, ILogger<Analy
     [HttpGet("top-spending-client")]
     [ProducesResponseType(typeof(IEnumerable<TopSpendingClientDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<IEnumerable<TopSpendingClientDto>> GetTopSpendingClient()
+    public async Task<ActionResult<IEnumerable<TopSpendingClientDto>>> GetTopSpendingClient(CancellationToken ct)
     {
         logger.LogInformation("Запрос аналитики: клиент с наибольшими тратами");
-        var clientSpending = orderRepository.GetAll()
+        var orders = await orderRepository.GetAllAsync(ct);
+
+        var clientSpending = orders
             .GroupBy(o => o.Client)
             .Select(group => new TopSpendingClientDto(
                 group.Key.Id,

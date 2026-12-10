@@ -10,26 +10,35 @@ public class InMemoryClientRepository : IClientRepository
 {
     private readonly List<Client> _clients = DataSeed.GetClients();
 
-    public IEnumerable<Client> GetAll() => _clients;
+    /// <inheritdoc />
+    public Task<IEnumerable<Client>> GetAllAsync(CancellationToken ct = default)
+        => Task.FromResult<IEnumerable<Client>>(_clients);
 
-    public Client? GetById(int id) => _clients.FirstOrDefault(c => c.Id == id);
+    /// <inheritdoc />
+    public Task<Client?> GetByIdAsync(int id, CancellationToken ct = default)
+        => Task.FromResult(_clients.FirstOrDefault(c => c.Id == id));
 
-    public void Add(Client entity)
+    /// <inheritdoc />
+    public Task AddAsync(Client entity, CancellationToken ct = default)
     {
-        entity.Id = _clients.Any() ? _clients.Max(c => c.Id) + 1 : 1;
+        entity.Id = _clients.Count > 0 ? _clients.Max(c => c.Id) + 1 : 1;
         _clients.Add(entity);
+        return Task.CompletedTask;
     }
 
-    public void Update(Client entity)
+    /// <inheritdoc />
+    public Task UpdateAsync(Client entity, CancellationToken ct = default)
     {
         var index = _clients.FindIndex(c => c.Id == entity.Id);
         if (index != -1) _clients[index] = entity;
+        return Task.CompletedTask;
     }
 
-    public void Delete(int id)
+    /// <inheritdoc />
+    public Task DeleteAsync(int id, CancellationToken ct = default)
     {
-        var entity = GetById(id);
+        var entity = _clients.FirstOrDefault(c => c.Id == id);
         if (entity != null) _clients.Remove(entity);
+        return Task.CompletedTask;
     }
 }
-

@@ -5,6 +5,8 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddServiceDefaults();
+
 builder.Services.AddScoped<ICategoryRepository, EfCoreCategoryRepository>();
 builder.Services.AddScoped<IClientRepository, EfCoreClientRepository>();
 builder.Services.AddScoped<IItemRepository, EfCoreItemRepository>();
@@ -20,6 +22,8 @@ builder.Services.AddDbContext<DryCleaningDbContext>(options =>
     ));
 
 var app = builder.Build();
+
+app.MapDefaultEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {
