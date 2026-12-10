@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using DryCleaning.Infrastructure.Repositories;
+﻿using DryCleaning.Contracts.Dtos;
 using DryCleaning.Domain.Models;
-using DryCleaning.Contracts.Dtos;
+using DryCleaning.Infrastructure.Repositories;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DryCleaning.Api.Controllers;
 
@@ -23,10 +24,10 @@ public class ItemsController(
     /// </summary>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<ItemDto>), StatusCodes.Status200OK)]
-    public ActionResult<IEnumerable<ItemDto>> GetAll()
+    public async Task<ActionResult<IEnumerable<ItemDto>>> GetAll(CancellationToken ct)
     {
         logger.LogInformation("Запрос всего списка объектов(изделий)");
-        var items = repository.GetAll();
+        var items = await repository.GetAllAsync(ct);
         var result = items.Select(i => new ItemDto(i.Id, i.Name, i.Material, i.CategoryId, i.Category.Name));
         return Ok(result);
     }
@@ -35,13 +36,14 @@ public class ItemsController(
     /// Получить изделие по Id
     /// </summary>
     /// <param name="id">Уникальный идентификатор изделия</param>
+    /// <param name="ct">Токен отмены</param>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(ItemDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<ItemDto> GetById(int id)
+    public async Task<ActionResult<ItemDto>> GetById(int id, CancellationToken ct)
     {
         logger.LogInformation("Запрос конкретного объекта(изделия) из доступных");
-        var item = repository.GetById(id);
+        var item = await repository.GetByIdAsync(id, ct);
         if (item == null)
         {
             logger.LogWarning("Изделие с Id = {id} отсутствует", id);
@@ -56,13 +58,14 @@ public class ItemsController(
     /// Создать новое изделие
     /// </summary>
     /// <param name="dto">Данные для создания изделия</param>
+    /// <param name="ct">Токен отмены</param>
     [HttpPost]
     [ProducesResponseType(typeof(ItemDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public ActionResult<ItemDto> Create([FromBody] CreateItemDto dto)
+    public async Task<ActionResult<ItemDto>> Create([FromBody] CreateItemDto dto, CancellationToken ct)
     {
         logger.LogInformation("Создание нового объекта(изделия)");
-        var category = categoryRepository.GetById(dto.CategoryId);
+        var category = await categoryRepository.GetByIdAsync(dto.CategoryId, ct);
         if (category == null)
         {
             logger.LogWarning("Категория с Id = {id} не существует", dto.CategoryId);
@@ -77,7 +80,7 @@ public class ItemsController(
             Category = category
         };
 
-        repository.Add(item);
+        await repository.AddAsync(item, ct);
 
         var result = new ItemDto(item.Id, item.Name, item.Material, item.CategoryId, item.Category.Name);
         return CreatedAtAction(nameof(GetById), new { id = item.Id }, result);
@@ -88,21 +91,22 @@ public class ItemsController(
     /// </summary>
     /// <param name="id">Уникальный идентификатор изделия</param>
     /// <param name="dto">Обновленные данные изделия</param>
+    /// <param name="ct">Токен отмены</param>
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public IActionResult Update(int id, [FromBody] UpdateItemDto dto)
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateItemDto dto, CancellationToken ct)
     {
         logger.LogInformation("Обновление объекта(изделия)");
-        var item = repository.GetById(id);
+        var item = await repository.GetByIdAsync(id, ct);
         if (item == null)
         {
             logger.LogWarning("Изделие с Id = {id} отсутствует", id);
             return NotFound(new { message = $"Изделие с Id = {id} не найдено" });
         }
 
-        var category = categoryRepository.GetById(dto.CategoryId);
+        var category = await categoryRepository.GetByIdAsync(dto.CategoryId, ct);
         if (category == null)
         {
             logger.LogWarning("Категория с Id = {id} не существует", dto.CategoryId);
@@ -114,7 +118,7 @@ public class ItemsController(
         item.CategoryId = dto.CategoryId;
         item.Category = category;
 
-        repository.Update(item);
+        await repository.UpdateAsync(item, ct);
         return NoContent();
     }
 
@@ -122,20 +126,30 @@ public class ItemsController(
     /// Удалить изделие
     /// </summary>
     /// <param name="id">Уникальный идентификатор изделия</param>
+    /// <param name="ct">Токен отмены</param>
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public IActionResult Delete(int id)
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         logger.LogInformation("Удаление объекта(изделия)");
-        var item = repository.GetById(id);
+        var item = await repository.GetByIdAsync(id, ct);
         if (item == null)
         {
             logger.LogWarning("Изделие с Id = {id} отсутствует", id);
             return NotFound(new { message = $"Изделие с Id = {id} не найдено" });
         }
 
-        repository.Delete(id);
-        return NoContent();
+        try
+        {
+            await repository.DeleteAsync(id, ct);
+            return NoContent();
+        }
+        catch (DbUpdateException)
+        {
+            logger.LogWarning("Невозможно удалить изделие с Id = {id}, так как оно используется в заказах", id);
+            return Conflict(new { message = $"Невозможно удалить изделие с Id = {id}, так как оно используется в заказах" });
+        }
     }
 }

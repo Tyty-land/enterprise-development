@@ -9,11 +9,8 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.RabbitMQ.Client" Version="13.6.5" />
+    <PackageReference Include="EFCore.NamingConventions" Version="10.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
     <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="10.0.14" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.21.0" />
   </ItemGroup>
@@ -22,6 +19,7 @@
     <ProjectReference Include="..\DryCleaning.Contracts\DryCleaning.Contracts.csproj" />
     <ProjectReference Include="..\DryCleaning.Domain\DryCleaning.Domain.csproj" />
     <ProjectReference Include="..\DryCleaning.Infrastructure\DryCleaning.Infrastructure.csproj" />
+    <ProjectReference Include="..\DryCleaning.ServiceDefaults\DryCleaning.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>

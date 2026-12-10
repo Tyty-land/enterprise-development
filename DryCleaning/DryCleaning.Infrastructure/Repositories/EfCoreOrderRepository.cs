@@ -10,37 +10,44 @@ namespace DryCleaning.Infrastructure.Repositories;
 /// <param name="context">Контекст базы данных химчистки</param>
 public class EfCoreOrderRepository(DryCleaningDbContext context) : IOrderRepository
 {
-    public IEnumerable<Order> GetAll() => context.Orders
-        .Include(o => o.Client)
-        .Include(o => o.Item)
-        .ThenInclude(i => i.Category)
-        .ToList();
+    /// <inheritdoc />
+    public async Task<IEnumerable<Order>> GetAllAsync(CancellationToken ct = default)
+        => await context.Orders
+            .Include(o => o.Client)
+            .Include(o => o.Item)
+            .ThenInclude(i => i.Category)
+            .ToListAsync(ct);
 
-    public Order? GetById(int id) => context.Orders
-        .Include(o => o.Client)
-        .Include(o => o.Item)
-        .ThenInclude(i => i.Category)
-        .FirstOrDefault(o => o.Id == id);
+    /// <inheritdoc />
+    public async Task<Order?> GetByIdAsync(int id, CancellationToken ct = default)
+        => await context.Orders
+            .Include(o => o.Client)
+            .Include(o => o.Item)
+            .ThenInclude(i => i.Category)
+            .FirstOrDefaultAsync(o => o.Id == id, ct);
 
-    public void Add(Order entity)
+    /// <inheritdoc />
+    public async Task AddAsync(Order entity, CancellationToken ct = default)
     {
-        context.Orders.Add(entity);
-        context.SaveChanges();
+        await context.Orders.AddAsync(entity, ct);
+        await context.SaveChangesAsync(ct);
     }
 
-    public void Update(Order entity)
+    /// <inheritdoc />
+    public async Task UpdateAsync(Order entity, CancellationToken ct = default)
     {
         context.Orders.Update(entity);
-        context.SaveChanges();
+        await context.SaveChangesAsync(ct);
     }
 
-    public void Delete(int id)
+    /// <inheritdoc />
+    public async Task DeleteAsync(int id, CancellationToken ct = default)
     {
-        var entity = GetById(id);
+        var entity = await GetByIdAsync(id, ct);
         if (entity != null)
         {
             context.Orders.Remove(entity);
-            context.SaveChanges();
+            await context.SaveChangesAsync(ct);
         }
     }
 }

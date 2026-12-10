@@ -1,5 +1,6 @@
 ﻿using DryCleaning.Domain.Models;
 using DryCleaning.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace DryCleaning.Infrastructure.Repositories;
 
@@ -9,29 +10,36 @@ namespace DryCleaning.Infrastructure.Repositories;
 /// <param name="context">Контекст базы данных химчистки</param>
 public class EfCoreClientRepository(DryCleaningDbContext context) : IClientRepository
 {
-    public IEnumerable<Client> GetAll() => context.Clients.ToList();
+    /// <inheritdoc />
+    public async Task<IEnumerable<Client>> GetAllAsync(CancellationToken ct = default)
+        => await context.Clients.ToListAsync(ct);
 
-    public Client? GetById(int id) => context.Clients.Find(id);
+    /// <inheritdoc />
+    public async Task<Client?> GetByIdAsync(int id, CancellationToken ct = default)
+        => await context.Clients.FindAsync([id], ct);
 
-    public void Add(Client entity)
+    /// <inheritdoc />
+    public async Task AddAsync(Client entity, CancellationToken ct = default)
     {
-        context.Clients.Add(entity);
-        context.SaveChanges();
+        await context.Clients.AddAsync(entity, ct);
+        await context.SaveChangesAsync(ct);
     }
 
-    public void Update(Client entity)
+    /// <inheritdoc />
+    public async Task UpdateAsync(Client entity, CancellationToken ct = default)
     {
         context.Clients.Update(entity);
-        context.SaveChanges();
+        await context.SaveChangesAsync(ct);
     }
 
-    public void Delete(int id)
+    /// <inheritdoc />
+    public async Task DeleteAsync(int id, CancellationToken ct = default)
     {
-        var entity = GetById(id);
+        var entity = await GetByIdAsync(id, ct);
         if (entity != null)
         {
             context.Clients.Remove(entity);
-            context.SaveChanges();
+            await context.SaveChangesAsync(ct);
         }
     }
 }

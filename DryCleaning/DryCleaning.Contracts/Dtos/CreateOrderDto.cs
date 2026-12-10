@@ -1,6 +1,4 @@
-﻿using DryCleaning.Domain.Models;
-
-namespace DryCleaning.Contracts.Dtos;
+﻿namespace DryCleaning.Contracts.Dtos;
 
 /// <summary>
 /// DTO для создания нового заказа
@@ -15,4 +13,4 @@ public record CreateOrderDto(
     int ItemId,
     DateTime AcceptDate,
     int ExeDays,
-    Status Status);
+    OrderStatusDto Status);
